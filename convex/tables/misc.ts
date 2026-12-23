@@ -63,12 +63,6 @@ export const miscTables = {
     createdAt: v.number(),
   }).index("by_mailLogId", ["mailLogId"]),
 
-  /** Structured log lines written from mutations, shipped to Axiom in batches by a cron. */
-  logQueue: defineTable({
-    line: v.string(),
-    createdAt: v.number(),
-  }).index("by_createdAt", ["createdAt"]),
-
   /** Small named counters for the admin console (e.g. "users"). */
   systemCounters: defineTable({
     key: v.string(),

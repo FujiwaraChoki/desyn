@@ -118,7 +118,7 @@ export const run = internalAction({
       if (args.reason === "manual") throw err;
       return null;
     } finally {
-      await log.flush();
+      await log.close();
     }
   },
 });
@@ -193,7 +193,7 @@ export const restore = internalAction({
       log.info("version restored", { seq, ops: ops.length });
       return { seq };
     } finally {
-      await log.flush();
+      await log.close();
     }
   },
 });
@@ -295,7 +295,7 @@ export const duplicateLarge = internalAction({
       log.error("large duplicate failed", { error: message(err) });
       await ctx.runMutation(internal.designs.maintenance.abortShell, { designId: args.targetId });
     } finally {
-      await log.flush();
+      await log.close();
     }
     return null;
   },
@@ -326,7 +326,7 @@ export const importLarge = internalAction({
       log.error("large import failed", { error: message(err) });
       await ctx.runMutation(internal.designs.maintenance.abortShell, { designId: args.targetId });
     } finally {
-      await log.flush();
+      await log.close();
     }
     return null;
   },

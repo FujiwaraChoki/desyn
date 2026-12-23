@@ -285,7 +285,7 @@ export async function dispatchApi(
     }
   }
   log.info("api request", { route: routeId, status: response.status, ms: Date.now() - started });
-  if (response.status >= 500 && response.status !== 501) await log.flush();
+  if (response.status >= 500 && response.status !== 501) await log.close();
   return response;
 }
 

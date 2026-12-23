@@ -50,7 +50,7 @@ export const thumbnail = internalAction({
     } catch (err) {
       log.warn("thumbnail failed", { error: err instanceof Error ? err.message : String(err) });
     } finally {
-      await log.flush();
+      await log.close();
     }
     return null;
   },

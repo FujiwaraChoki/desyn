@@ -3,7 +3,7 @@ import { internal } from "../_generated/api";
 import { internalMutation, type MutationCtx } from "../_generated/server";
 import { enqueueEmail } from "../emails/queue";
 import { appUrl } from "../lib/env";
-import { createLogger, type Logger } from "../lib/logger";
+import { logMutation } from "../lib/logger";
 import { PLANS } from "../lib/plans";
 import { normalizeInvoice, normalizeSubscription } from "./normalize";
 import { applySubscriptionChange } from "./subscription";
@@ -34,7 +34,6 @@ async function profileByCustomer(ctx: MutationCtx, customerId: string) {
 async function handle(
   ctx: MutationCtx,
   event: { id: string; type: string; created: number; object: unknown },
-  log: Logger,
 ): Promise<{ status: "processed" | "ignored"; note?: string }> {
   switch (event.type) {
     case "checkout.session.completed": {
@@ -73,7 +72,12 @@ async function handle(
       if (!sub) return { status: "ignored", note: "unparseable subscription" };
       const result = await applySubscriptionChange(ctx, sub, event.created, event.id);
       if (result === "unknown_customer") {
-        log.warn("subscription for unknown customer", { customer: sub.customerId });
+        await logMutation(ctx, "warn", "subscription for unknown customer", {
+          fn: "billing.webhook",
+          eventId: event.id,
+          type: event.type,
+          customer: sub.customerId,
+        });
         return { status: "ignored", note: "unknown customer" };
       }
       return {
@@ -142,8 +146,7 @@ export const processEvent = internalMutation({
       .withIndex("by_eventId", (q) => q.eq("eventId", args.id))
       .unique();
     if (seen) return { outcome: "duplicate" };
-    const log = createLogger(ctx, { fn: "billing.webhook", eventId: args.id, type: args.type });
-    const result = await handle(ctx, args, log);
+    const result = await handle(ctx, args);
     await ctx.db.insert("stripeEvents", {
       eventId: args.id,
       type: args.type,
@@ -152,8 +155,12 @@ export const processEvent = internalMutation({
       ...(result.note ? { error: result.note } : {}),
       processedAt: Date.now(),
     });
-    log.info("stripe event", { status: result.status, note: result.note });
-    await log.flush();
+    await logMutation(ctx, "info", "stripe event", {
+      fn: "billing.webhook",
+      eventId: args.id,
+      type: args.type,
+      ...result,
+    });
     return { outcome: result.status, ...(result.note ? { note: result.note } : {}) };
   },
 });

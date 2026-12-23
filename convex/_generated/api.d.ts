@@ -123,6 +123,7 @@ import type * as lib_logger from "../lib/logger.js";
 import type * as lib_plans from "../lib/plans.js";
 import type * as lib_posthog from "../lib/posthog.js";
 import type * as lib_rateLimits from "../lib/rateLimits.js";
+import type * as lib_redact from "../lib/redact.js";
 import type * as lib_roles from "../lib/roles.js";
 import type * as lib_telemetry from "../lib/telemetry.js";
 import type * as lib_usage from "../lib/usage.js";
@@ -273,6 +274,7 @@ declare const fullApi: ApiFromModules<{
   "lib/plans": typeof lib_plans;
   "lib/posthog": typeof lib_posthog;
   "lib/rateLimits": typeof lib_rateLimits;
+  "lib/redact": typeof lib_redact;
   "lib/roles": typeof lib_roles;
   "lib/telemetry": typeof lib_telemetry;
   "lib/usage": typeof lib_usage;

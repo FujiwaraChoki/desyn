@@ -1,7 +1,7 @@
 import { internal } from "../_generated/api";
 import type { ActionCtx, MutationCtx } from "../_generated/server";
 import { env } from "./env";
-import { redact } from "./logger";
+import { redact } from "./redact";
 
 // Server-side PostHog capture. Off unless POSTHOG_PROJECT_API_KEY (or NEXT_PUBLIC_POSTHOG_KEY) is set.
 // Host defaults to the EU cloud. From mutations the capture is scheduled as an action (mutations

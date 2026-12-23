@@ -15,7 +15,7 @@ function reportingEnabled(): Promise<boolean> {
   return enabled;
 }
 
-/** Reports Core Web Vitals to /api/vitals (forwarded to Axiom) when the server has Axiom configured. */
+/** Reports Core Web Vitals to /api/vitals (forwarded to Lens) when the server has Lens configured. */
 export function WebVitals() {
   const pathname = usePathname();
   const route = useRef(routePattern(pathname));

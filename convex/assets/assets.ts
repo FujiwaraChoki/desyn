@@ -396,7 +396,7 @@ export async function finalizeUpload(
     log.error("finalize failed", { error: err instanceof Error ? err.message : String(err) });
     throw err;
   } finally {
-    await log.flush();
+    await log.close();
   }
 }
 
@@ -918,7 +918,7 @@ export const deleteObjects = internalAction({
         });
       }
     }
-    await log.flush();
+    await log.close();
     return null;
   },
 });

@@ -162,7 +162,7 @@ export const deleteBlobs = internalAction({
         log.warn("blob delete failed", { error: err instanceof Error ? err.message : String(err) });
       }
     }
-    await log.flush();
+    await log.close();
     return null;
   },
 });

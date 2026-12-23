@@ -44,7 +44,7 @@ import { assertLimit, getWorkspacePlan } from "../lib/entitlements";
 import { env } from "../lib/env";
 import { appError, errors, isAppError } from "../lib/errors";
 import { requireMember, requireUser } from "../lib/guards";
-import { createLogger } from "../lib/logger";
+import { logMutation } from "../lib/logger";
 import { PLANS } from "../lib/plans";
 import { incrementUsage } from "../lib/usage";
 import { aiWorkflowTypeValidator } from "../tables/ai";
@@ -231,14 +231,15 @@ export async function startWorkflowFor(
   ]);
   await ctx.db.patch("aiRuns", runId, { workflowId, eventCount: count });
   await ctx.scheduler.runAfter(0, internal.ai.workflowsNode.advance, { workflowId, tick: 0 });
-  const log = createLogger(ctx, { fn: "ai.startWorkflow", workflowId, userId: args.userId });
-  log.info("workflow queued", {
+  await logMutation(ctx, "info", "workflow queued", {
+    fn: "ai.startWorkflow",
+    workflowId,
+    userId: args.userId,
     type,
     steps: total,
     estimate: state.creditsEstimated,
     via: args.via,
   });
-  await log.flush();
   return (await ctx.db.get("aiWorkflows", workflowId)) as Doc<"aiWorkflows">;
 }
 

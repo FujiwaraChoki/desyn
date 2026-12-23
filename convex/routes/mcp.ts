@@ -86,7 +86,7 @@ async function serveMcp(ctx: ActionCtx, req: Request): Promise<Response> {
     }
   }
   log.info("mcp request", { status: response.status, ms: Date.now() - started });
-  if (response.status >= 500 && response.status !== 501) await log.flush();
+  if (response.status >= 500 && response.status !== 501) await log.close();
   return response;
 }
 

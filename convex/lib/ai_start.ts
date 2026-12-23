@@ -29,7 +29,7 @@ import {
 } from "./ai_runs";
 import { getDesignOrThrow, requireDesignWriter } from "./designs_access";
 import { errors } from "./errors";
-import { createLogger } from "./logger";
+import { logMutation } from "./logger";
 import type { FeatureKey } from "./plans";
 
 // Lifecycle of agent runs inside mutations: start (plan gating, routing, fair use, credit reservation,
@@ -281,8 +281,10 @@ export async function startAgentRun(
     chunk: 0,
   });
   run = (await ctx.db.get("aiRuns", runId)) as Doc<"aiRuns">;
-  const log = createLogger(ctx, { fn: "ai.startRun", runId, userId: input.userId });
-  log.info("agent run queued", {
+  await logMutation(ctx, "info", "agent run queued", {
+    fn: "ai.startRun",
+    runId,
+    userId: input.userId,
     mode: input.mode,
     model: route.ref,
     billing: route.billing,
@@ -291,7 +293,6 @@ export async function startAgentRun(
     via: input.via,
     throttled: reserved.throttled,
   });
-  await log.flush();
   return run;
 }
 
@@ -396,15 +397,16 @@ export async function finishRun(
   });
   const done = (await ctx.db.get("aiRuns", runId)) as Doc<"aiRuns">;
   if (done.workflowId === undefined && done.kind === "agent") {
-    const log = createLogger(ctx, { fn: "ai.finishRun", runId, userId: done.userId });
-    log.info("agent run finished", {
+    await logMutation(ctx, "info", "agent run finished", {
+      fn: "ai.finishRun",
+      runId,
+      userId: done.userId,
       status: done.status,
       steps: done.steps,
       credits: done.creditsUsed,
       charged: done.creditsCharged,
       transactions: done.transactions,
     });
-    await log.flush();
   }
   return done;
 }

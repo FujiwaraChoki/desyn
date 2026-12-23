@@ -11,7 +11,7 @@ This repository is built by many agents in parallel. The rules in section 0 are 
 ## 0. Rules for every contributor (human or agent)
 
 1. **Secrets.** NEVER read, print, cat, grep, copy or log `.env`, `.env.*` (except `.env.example`), key files or any value of
-   `OPENROUTER_API_KEY`, `FAL_AI_API_KEY`, `AWS_*`, `STRIPE_*`, `BETTER_AUTH_SECRET`, `AXIOM_TOKEN`, `POSTHOG_*` keys. Use env var *names*
+   `OPENROUTER_API_KEY`, `FAL_AI_API_KEY`, `AWS_*`, `STRIPE_*`, `BETTER_AUTH_SECRET`, `LENS_TOKEN`, `POSTHOG_*` keys. Use env var *names*
    only. Code reads secrets from `process.env` / environment at runtime. Tests must not need real secrets (use fakes/mocks at the
    edges: HTTP interceptors, local MinIO, in-memory providers). Never commit secrets. Never embed a key in docs, fixtures or logs.
 2. **Ownership.** Edit only the paths your brief says you own. If you need a change elsewhere, make the smallest additive change
@@ -117,7 +117,7 @@ Package names: `@desyn/schema`, `@desyn/doc-ops`, `@desyn/tokens`, `@desyn/ui`, 
   `gif`, ffmpeg (worker only) for MP4, `wasm-bindgen`, `uniffi`, `axum` + `tokio`, GPUI (check crates.io for the published `gpui`
   crate, otherwise the Zed git dependency pinned to a commit).
 * Swift: iOS 18+, SwiftUI, Swift Concurrency, `convex-swift`, Observation framework, no other third-party UI deps.
-* Telemetry (all optional by env, off when unset): PostHog **EU** (`https://eu.i.posthog.com`), Axiom logs (dataset `desyn`), DataFast.
+* Telemetry (all optional by env, off when unset): PostHog **EU** (`https://eu.i.posthog.com`), Lens logs (dataset `desyn`), DataFast.
 
 ## 5. Engine architecture
 
@@ -181,7 +181,7 @@ Functions (public API surface the clients depend on — implement all, names exa
 * HTTP actions (`convex/http.ts`): Better Auth routes, `/stripe/webhook`, `/api/v1/*` Agent API (REST), `/mcp` (MCP over HTTP), `/healthz`, `/og/:id` metadata.
 * Crons: presence cleanup, credit period rollover, snapshot compaction, orphan asset cleanup, export cleanup, stale-run reaper.
 Email (Node actions): verification, magic link, password reset, invites, receipts; SES adapter + SMTP adapter selected by `MAIL_TRANSPORT`.
-Security: every function checks auth + membership + plan; validate all args with `v` validators; sanitize SVG; limit sizes; log to Axiom
+Security: every function checks auth + membership + plan; validate all args with `v` validators; sanitize SVG; limit sizes; log to Lens
 (structured) from a shared `logger`; never trust client-provided plan/credits; idempotency on Stripe events.
 
 ## 7. AI architecture (`packages/ai`)
@@ -252,7 +252,7 @@ Server/Convex: `OPENROUTER_API_KEY`, `FAL_AI_API_KEY`, `AI_KEY_ENCRYPTION_SECRET
 `STRIPE_PRICE_PRO_YEARLY`, `RENDER_WORKER_URL`, `RENDER_WORKER_SECRET`, `UNSPLASH_ACCESS_KEY`, `PEXELS_API_KEY`, `OLLAMA_BASE_URL`,
 `DESYN_EDITION` (`hosted`|`selfhost`), `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET`, `APPLE_*`.
 Telemetry (public, all optional): `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` (default EU), `POSTHOG_PROJECT_API_KEY`,
-`NEXT_PUBLIC_DATAFAST_WEBSITE_ID`, `NEXT_PUBLIC_DATAFAST_DOMAIN`, `DATAFAST_API_KEY`, `AXIOM_TOKEN`, `AXIOM_DATASET`, `AXIOM_ORG_ID`.
+`NEXT_PUBLIC_DATAFAST_WEBSITE_ID`, `NEXT_PUBLIC_DATAFAST_DOMAIN`, `DATAFAST_API_KEY`, `LENS_TOKEN`, `LENS_DATASET`, `LENS_URL`.
 Hosted-only gating uses `DESYN_EDITION=hosted`; `selfhost` unlocks everything and defaults telemetry off.
 
 ## 10. Deployment (Hetzner, `ssh hetzner`)
@@ -263,7 +263,7 @@ Hetzner); Hetzner runs the Next apps, the render worker, nginx and backups (Conv
 **HTTP basic auth** until launch (nginx `auth_basic`, htpasswd generated on the server, never in git). The server is shared: it already
 runs nginx and Docker workloads — never modify existing sites/containers; use dedicated compose project `desyn`, an isolated docker
 network, dedicated nginx server blocks under `sites-available/desyn-*`, unique host ports in a documented range, `restart: unless-stopped`,
-resource limits, nightly backups (Convex DB export + S3 sync), log shipping to Axiom, healthchecks, runbooks. TLS via certbot/ACME
+resource limits, nightly backups (Convex DB export + S3 sync), log shipping to Lens, healthchecks, runbooks. TLS via certbot/ACME
 on the host's nginx. `deploy/` contains scripts that are idempotent and safe to re-run.
 
 ## 11. Definition of done (per package)

@@ -224,7 +224,7 @@ export const advance = internalAction({
         error: clip(message, 1000),
       });
     } finally {
-      await log.flush();
+      await log.close();
     }
     return null;
   },

@@ -130,7 +130,7 @@ export const saveByokKey = action({
     });
     const log = createLogger(ctx, { fn: "ai.saveByokKey", userId: user.userId });
     log.info("byok key saved", { provider: args.provider, latencyMs: probe.latencyMs });
-    await log.flush();
+    await log.close();
     return { provider: args.provider, last4: last4 || null };
   },
 });

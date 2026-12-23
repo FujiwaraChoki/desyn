@@ -30,7 +30,7 @@ PASSTHROUGH = (
     "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRICE_PRO_MONTHLY", "STRIPE_PRICE_PRO_YEARLY",
     "UNSPLASH_ACCESS_KEY", "PEXELS_API_KEY",
     "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET",
-    "AXIOM_TOKEN", "AXIOM_DATASET", "AXIOM_ORG_ID",
+    "LENS_TOKEN", "LENS_DATASET",
     "ADMIN_EMAILS",
 )
 LINE = re.compile(r"^([A-Z][A-Z0-9_]*)=(.*)$")
@@ -85,6 +85,7 @@ def main() -> int:
         "POSTHOG_HOST": public.get("NEXT_PUBLIC_POSTHOG_HOST", "https://eu.i.posthog.com"),
         "POSTHOG_PROJECT_API_KEY": public.get("NEXT_PUBLIC_POSTHOG_KEY", ""),
         "LOG_LEVEL": "info" if target == "prod" else "debug",
+        "LENS_ENV": "production" if target == "prod" else "development",
         "S3_FORCE_PATH_STYLE": "false",
     }
     if target == "prod":

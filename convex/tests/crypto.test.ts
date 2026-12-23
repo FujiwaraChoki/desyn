@@ -9,8 +9,8 @@ import {
   verifyPkceS256,
 } from "../lib/crypto";
 import { resolveFlag, rolloutBucket } from "../lib/flags";
-import { redact } from "../lib/logger";
 import { CREDIT_COSTS, FEATURE_KEYS, PLANS } from "../lib/plans";
+import { redact } from "../lib/redact";
 
 describe("BYOK encryption", () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -56,7 +56,7 @@ describe("crypto helpers", () => {
     expect(randomAlphanumeric(12)).toMatch(/^[a-z0-9]{12}$/);
   });
 
-  test("logger redaction removes secrets", () => {
+  test("redaction removes secrets", () => {
     expect(
       redact({
         password: "hunter2",

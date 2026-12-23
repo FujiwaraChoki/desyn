@@ -25,7 +25,7 @@ const stripeWebhook = httpAction(async (ctx, request) => {
   const secret = env.get("STRIPE_WEBHOOK_SECRET");
   if (!secret) {
     log.error("STRIPE_WEBHOOK_SECRET is not configured");
-    await log.flush();
+    await log.close();
     return reply(503, { error: "not configured" });
   }
   const payload = await request.text();
@@ -37,7 +37,7 @@ const stripeWebhook = httpAction(async (ctx, request) => {
   });
   if (!check.ok) {
     log.warn("stripe signature rejected", { reason: check.reason });
-    await log.flush();
+    await log.close();
     return reply(400, { error: "invalid signature" });
   }
   let event: { id?: unknown; type?: unknown; created?: unknown; data?: { object?: unknown } };
@@ -67,7 +67,7 @@ const stripeWebhook = httpAction(async (ctx, request) => {
       type: event.type,
       error: err,
     });
-    await log.flush();
+    await log.close();
     return reply(500, { error: "processing failed" });
   }
 });

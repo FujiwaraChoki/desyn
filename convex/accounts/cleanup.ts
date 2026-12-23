@@ -117,7 +117,7 @@ export const purgeWorkspace = internalAction({
     await purgeWorkspaceSteps(ctx, args.workspaceId);
     const log = createLogger(ctx, { fn: "accounts.purgeWorkspace" });
     log.info("workspace purged", { workspaceId: args.workspaceId });
-    await log.flush();
+    await log.close();
   },
 });
 
@@ -310,6 +310,6 @@ export const purgeUser = internalAction({
       });
     }
     log.info("user purged", { workspaces: purge.length });
-    await log.flush();
+    await log.close();
   },
 });

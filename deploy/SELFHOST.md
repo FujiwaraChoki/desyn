@@ -2,7 +2,7 @@
 
 Desyn is source-available under the Desyn Non-Commercial Source License (`LICENSE`): self-hosters get every
 feature for non-commercial use. The self-hosted edition (`DESYN_EDITION=selfhost`) sends no telemetry: no
-PostHog, DataFast or Axiom keys are read and the Convex usage beacon is disabled.
+PostHog, DataFast or Lens keys are read and the Convex usage beacon is disabled.
 
 ## What runs
 

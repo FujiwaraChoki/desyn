@@ -83,13 +83,11 @@ async function healthSnapshot(ctx: QueryCtx) {
       q.eq("status", "reserved").lt("createdAt", now - STALE_RESERVATION_MS),
     )
     .take(1000);
-  const logBacklog = await ctx.db.query("logQueue").take(1000);
   return {
     ok: true,
     time: now,
     mail: { queued: queuedMail.length, failed: failedMail.length },
     staleReservations: staleReservations.length,
-    logBacklog: logBacklog.length,
   };
 }
 

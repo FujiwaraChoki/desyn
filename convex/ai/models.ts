@@ -282,7 +282,7 @@ export const refreshCatalogs = internalAction({
         failed: res.errors.map((e) => e.source),
       });
     }
-    await log.flush();
+    await log.close();
     return null;
   },
 });

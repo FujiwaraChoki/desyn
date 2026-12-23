@@ -405,7 +405,7 @@ async function execute(ctx: ActionCtx, job: JobContext): Promise<GeneratedAsset[
     throw safe;
   } finally {
     clearInterval(poller);
-    await log.flush();
+    await log.close();
   }
 }
 

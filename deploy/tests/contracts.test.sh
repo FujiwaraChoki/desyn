@@ -109,7 +109,7 @@ templates = {f.name for f in (d / "env/server").glob("*.env")}
 env_files = set(re.findall(r"secrets/([a-z-]+\.env)", compose))
 check("every compose env_file has a template", env_files <= templates, env_files - templates)
 keys_names = {"RENDER_WORKER_SECRET_PROD", "BACKUP_AWS_ACCESS_KEY_ID", "BACKUP_AWS_SECRET_ACCESS_KEY",
-              "CONVEX_DEPLOY_KEY_PROD", "AXIOM_TOKEN", "AXIOM_DATASET"}
+              "CONVEX_DEPLOY_KEY_PROD", "LENS_TOKEN"}
 unknown = set()
 for f in (d / "env/server").glob("*.env"):
     for refs in re.findall(r"\$\{([A-Z0-9_|]+)", f.read_text()):
@@ -118,7 +118,7 @@ for f in (d / "env/server").glob("*.env"):
                 unknown.add(f"{f.name}:{name}")
 check("template references are public.env or documented .env.keys names", not unknown, sorted(unknown))
 scripts = "".join(f.read_text() for f in (d / "scripts").glob("*.sh"))
-for name in ("backup.env", "convex-backup.env", "axiom.env"):
+for name in ("backup.env", "convex-backup.env", "lens.env"):
     check(f"{name} is used by the scripts or units", name in scripts or name in (d / "systemd/desyn-logship.service").read_text())
 check("the env README documents every template", all(t in (d / "env/README.md").read_text() for t in templates))
 
