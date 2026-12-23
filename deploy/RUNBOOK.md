@@ -33,7 +33,7 @@ secret values into chat, tickets or commits: refer to the file and variable name
 | Root directory | `/opt/desyn` (`tooling/`, `releases/<id>/src`, `state/`, `secrets/` 0700, `backups/` 0700) |
 | nginx files | `/etc/nginx/sites-available/desyn-*.conf`, `/etc/nginx/desyn/{snippets,local}`, `/etc/nginx/desyn.htpasswd` |
 | Certificate | certbot `--cert-name desyn` (desyn.app, www, app, docs, render), webroot `/var/www/desyn-acme`, deploy hook reloads nginx |
-| systemd | `desyn-backup.timer` (03:17 UTC nightly), `desyn-logship.service` (enabled once `axiom.env` exists) |
+| systemd | `desyn-backup.timer` (03:17 UTC nightly), `desyn-logship.service` (enabled once `lens.env` exists) |
 | Resource caps | worker 4 CPU/6 GB, web 2/2 GB, landing 1/1 GB, docs 0.5/768 MB per colour; image builder 6 CPU/16 GB |
 
 Release ids look like `r20261020143000-abc1234`; images are `desyn/<service>:<release>` plus
@@ -74,11 +74,11 @@ print values; `python3 deploy/scripts/server-env.py prod --check` lists missing 
 
 | Name in `.env.keys` | Used for |
 | --- | --- |
-| `OPENROUTER_API_KEY`, `FAL_AI_API_KEY`, `STRIPE_*`, `ADMIN_EMAILS` (comma-separated operator accounts), `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` (IAM `desyn-app`), OAuth ids, `AXIOM_*`, ... | Convex function env (`convex-cloud-env.py prod`) |
+| `OPENROUTER_API_KEY`, `FAL_AI_API_KEY`, `STRIPE_*`, `ADMIN_EMAILS` (comma-separated operator accounts), `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` (IAM `desyn-app`), OAuth ids, `LENS_TOKEN`, ... | Convex function env (`convex-cloud-env.py prod`) |
 | `BETTER_AUTH_SECRET_PROD`, `AI_KEY_ENCRYPTION_SECRET_PROD`, `RENDER_WORKER_SECRET_PROD` | generated once by `convex-cloud-env.py`; the worker secret also goes to the server (`worker.env`) |
 | `BACKUP_AWS_ACCESS_KEY_ID`, `BACKUP_AWS_SECRET_ACCESS_KEY` | IAM user `desyn-backup` (`deploy/aws/iam-setup.sh`): server `backup.env` |
 | `CONVEX_DEPLOY_KEY_PROD` | prod deploy key for `convex export`/`import` on the server (`convex-backup.env`); `server-env.py` creates it with your Convex login if missing |
-| `AXIOM_TOKEN`, `AXIOM_DATASET` | log shipping (`axiom.env`, optional) |
+| `LENS_TOKEN` | logs (optional, a Lens token with the ingest scope): Convex functions, `web.env`, `landing.env`, `docs.env`, and `lens.env` for Vector, which ships the render worker. The dataset is `LENS_DATASET` in `public.env` |
 
 Log in to the Convex CLI once (`npx convex login`; the deploy uses that login, or `CONVEX_DEPLOY_KEY` when it is
 exported). Apply the backup retention rule once as the AWS owner: `bash deploy/aws/backup-lifecycle.sh`.
@@ -179,7 +179,7 @@ and native apps talk to the `*.convex.site` URL directly, so the gate never bloc
 | Apply changed env files without new code | `deploy/scripts/deploy.sh --host hetzner --only worker,web --force-switch` |
 | Hetzner only, functions from CI | `deploy/scripts/deploy.sh --host hetzner --skip-convex` |
 | Health | `deploy/scripts/healthcheck.sh --host hetzner [--public]` |
-| Logs | `deploy/scripts/logs.sh --host hetzner web -f --since 30m` / `logs.sh --host hetzner --nginx render`; functions: `npx convex logs --prod` |
+| Logs | `deploy/scripts/logs.sh --host hetzner web -f --since 30m` / `logs.sh --host hetzner --nginx render`; functions: `npx convex logs --prod`; in Lens when `LENS_TOKEN` is set: `lens tail desyn --service worker` (or `convex`, `web`, `landing`, `docs`) |
 | Roll back the services | `deploy/scripts/rollback.sh --host hetzner --list` then `rollback.sh --host hetzner [--to <id>]` |
 | Manual backup | `deploy/scripts/backup.sh --host hetzner --label manual` |
 | Basic auth | `basic-auth.sh --host hetzner status|on|off|rotate-password|rotate-gate|add-user NAME` |

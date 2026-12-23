@@ -107,7 +107,6 @@ function Overview() {
           <Stat label={t("admin.overview.mailQueued")} value={n(health.mail.queued)} />
           <Stat label={t("admin.overview.mailFailed")} value={n(health.mail.failed)} />
           <Stat label={t("admin.overview.staleReservations")} value={n(health.staleReservations)} />
-          <Stat label={t("admin.overview.logBacklog")} value={n(health.logBacklog)} />
         </div>
       </section>
       <section>

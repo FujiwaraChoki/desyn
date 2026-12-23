@@ -136,7 +136,7 @@ export const syncSubscription = internalAction({
       });
       log.info("subscription synced", { result });
     }
-    await log.flush();
+    await log.close();
   },
 });
 
@@ -156,6 +156,6 @@ export const cancelSubscriptions = internalAction({
         }
       }
     }
-    await log.flush();
+    await log.close();
   },
 });

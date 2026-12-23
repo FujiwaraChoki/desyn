@@ -3,7 +3,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "../_generated/server";
 import { mailTransportName } from "../lib/env";
-import { createLogger } from "../lib/logger";
+import { logMutation } from "../lib/logger";
 import { rateLimiter } from "../lib/rateLimits";
 import { type MailTemplateId, mailTemplateValidator } from "../lib/validators";
 import { renderTemplate, type TemplateData } from "./templates";
@@ -58,9 +58,10 @@ export async function enqueueEmail<K extends MailTemplateId>(
   if (!ALWAYS_SEND.has(input.template)) {
     const allowed = await rateLimiter.limit(ctx, "mailPerRecipient", { key: to });
     if (!allowed.ok) {
-      const log = createLogger(ctx, { fn: "emails.enqueue" });
-      log.warn("mail suppressed by recipient limit", { template: input.template });
-      await log.flush();
+      await logMutation(ctx, "warn", "mail suppressed by recipient limit", {
+        fn: "emails.enqueue",
+        template: input.template,
+      });
       return await ctx.db.insert("mailLog", {
         ...base,
         status: "suppressed",
@@ -175,13 +176,12 @@ export const markResult = internalMutation({
       });
     } else {
       await dropOutbox(ctx, args.mailLogId);
-      const logger = createLogger(ctx, { fn: "emails.markResult" });
-      logger.error("mail delivery abandoned", {
+      await logMutation(ctx, "error", "mail delivery abandoned", {
+        fn: "emails.markResult",
         template: log.template,
         attempts: log.attempts,
         error,
       });
-      await logger.flush();
     }
   },
 });

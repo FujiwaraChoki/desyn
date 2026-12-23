@@ -1,6 +1,6 @@
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
-import { redact } from "./logger";
+import { redact } from "./redact";
 
 /** Security-relevant event names. Other owners may log their own `<owner>.<event>` actions. */
 export type AuditAction =

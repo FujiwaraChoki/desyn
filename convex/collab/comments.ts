@@ -14,7 +14,7 @@ import { assertWorkspaceFeature } from "../lib/entitlements";
 import { appUrl } from "../lib/env";
 import { errors } from "../lib/errors";
 import { getMembership, getProfile } from "../lib/guards";
-import { createLogger } from "../lib/logger";
+import { logMutation } from "../lib/logger";
 
 // comments.* : threads anchored to a page position or a node, replies, @mentions (emailed), resolve.
 // Commenting needs the comment permission (commenter+ members or a comment/edit share link while signed in)
@@ -61,7 +61,6 @@ async function notifyMentions(
   const recipients = args.mentions.filter((id) => id !== args.authorId);
   if (recipients.length === 0) return;
   const author = await getProfile(ctx, args.authorId);
-  const log = createLogger(ctx, { fn: "comments.notify", designId: args.design._id });
   for (const userId of recipients) {
     const profile = await getProfile(ctx, userId);
     if (!profile?.email || profile.disabled) continue;
@@ -79,12 +78,13 @@ async function notifyMentions(
         },
       });
     } catch (err) {
-      log.warn("mention email not queued", {
+      await logMutation(ctx, "warn", "mention email not queued", {
+        fn: "comments.notify",
+        designId: args.design._id,
         error: err instanceof Error ? err.message : String(err),
       });
     }
   }
-  await log.flush();
 }
 
 async function people(ctx: DbCtx, ids: Iterable<string>) {

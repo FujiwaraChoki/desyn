@@ -10,7 +10,7 @@ Usage:
 Options:
   --root DIR               repository root (default: two levels above this script)
   --no-create-deploy-key   fail instead of creating the Convex deploy key used by backups (see below)
-  --prune-retired          also delete env files of the former self-hosted Convex stack on the server
+  --prune-retired          also delete env files that are no longer used (RETIRED below) on the server
 
 Sources, later wins: deploy/env/public.env (public ids), .env, .env.keys (the owner's keys; never committed).
 Templates: deploy/env/server/<file>.env, one per service. Each line is NAME=TEMPLATE where TEMPLATE is literal
@@ -52,8 +52,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_ROOT = SCRIPT_DIR.parents[1]
 TARGETS = {"prod": {"deployment": "prod:opulent-alpaca-530", "deploy_key_var": "CONVEX_DEPLOY_KEY_PROD"}}
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ServerAliveInterval=30", "-o", "ConnectTimeout=15"]
-# Env files of the retired self-hosted Convex production stack; removed with --prune-retired.
-RETIRED = ("postgres.env", "convex-backend.env", "convex-functions.env", "convex-admin.env")
+# Env files of the retired self-hosted Convex production stack and of the Axiom log shipping; removed with
+# --prune-retired.
+RETIRED = ("postgres.env", "convex-backend.env", "convex-functions.env", "convex-admin.env", "axiom.env")
 LINE = re.compile(r"^([A-Z][A-Z0-9_]*)=(.*)$")
 REF = re.compile(r"\$\{([A-Z][A-Z0-9_]*(?:\|[A-Z][A-Z0-9_]*)*)(?::-([^}]*))?\}")
 UNSAFE = re.compile(r"[\s\"'`$\\]")

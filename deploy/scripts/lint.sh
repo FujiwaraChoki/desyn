@@ -259,11 +259,12 @@ lint_actions() {
 
 lint_vector() {
   local dir="${DESYN_DEPLOY_DIR}/systemd"
+  local -x LENS_TOKEN=lint-placeholder LENS_DATASET=desyn VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION=true
   if [[ -n "${VECTOR_BIN:-}" ]]; then
-    AXIOM_TOKEN=lint-placeholder AXIOM_DATASET=desyn "${VECTOR_BIN}" validate --no-environment "${dir}/vector.yaml" &&
-      AXIOM_TOKEN=lint-placeholder AXIOM_DATASET=desyn "${VECTOR_BIN}" test "${dir}/vector.yaml" "${dir}/vector.tests.yaml"
+    "${VECTOR_BIN}" validate --no-environment "${dir}/vector.yaml" &&
+      "${VECTOR_BIN}" test "${dir}/vector.yaml" "${dir}/vector.tests.yaml"
   elif docker_ok; then
-    local run=(docker run --rm -e AXIOM_TOKEN=lint-placeholder -e AXIOM_DATASET=desyn -v "${dir}:/cfg:ro" "${DESYN_VECTOR_IMAGE}")
+    local run=(docker run --rm -e LENS_TOKEN -e LENS_DATASET -e VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION -v "${dir}:/cfg:ro" "${DESYN_VECTOR_IMAGE}")
     "${run[@]}" validate --no-environment /cfg/vector.yaml && "${run[@]}" test /cfg/vector.yaml /cfg/vector.tests.yaml
   else
     error "set VECTOR_BIN or make docker available"

@@ -162,7 +162,7 @@ const SENSITIVE_FIELD =
 
 /**
  * Deep copy of a JSON-like value with sensitive fields replaced and credential patterns removed from strings.
- * Safe for structured logs (Axiom) and run events.
+ * Safe for structured logs and run events.
  */
 export function redactObject<T>(value: T, depth = 0): T {
   if (depth > 12) return "[truncated]" as T;

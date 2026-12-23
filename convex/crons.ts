@@ -42,7 +42,6 @@ crons.hourly(
   internal.accounts.nativeAuth.purgeExpired,
   {},
 );
-crons.interval("ship logs to axiom", { minutes: 1 }, internal.lib.telemetry.shipLogs, {});
 
 // --- designs owner ---------------------------------------------------------------------------------------
 crons.interval("presence cleanup", { minutes: 1 }, internal.collab.presence.cleanup, {});

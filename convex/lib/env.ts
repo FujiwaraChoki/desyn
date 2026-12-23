@@ -135,7 +135,7 @@ export function integrationStatus() {
     renderWorker: env.has("RENDER_WORKER_URL"),
     stock: { unsplash: env.has("UNSPLASH_ACCESS_KEY"), pexels: env.has("PEXELS_API_KEY") },
     telemetry: {
-      axiom: env.has("AXIOM_TOKEN") && env.has("AXIOM_DATASET"),
+      lens: env.has("LENS_TOKEN"),
       posthog: env.has("POSTHOG_PROJECT_API_KEY") || env.has("NEXT_PUBLIC_POSTHOG_KEY"),
     },
   };

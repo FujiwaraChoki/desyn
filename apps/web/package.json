@@ -20,6 +20,7 @@
     "@desyn/schema": "workspace:*",
     "@desyn/tokens": "workspace:*",
     "@desyn/ui": "workspace:*",
+    "@yvescomputer/lens": "https://github.com/yvescomputer/lens/releases/download/v0.1.0/yvescomputer-lens-0.1.0.tgz",
     "better-auth": "1.6.33",
     "convex": "1.47.0",
     "lucide-react": "1.59.0",

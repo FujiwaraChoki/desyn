@@ -28,7 +28,7 @@ pub enum GoogleFontsMode {
 /// Log output format.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LogFormat {
-    /// One JSON object per line (production; Vector ships these to Axiom).
+    /// One JSON object per line (production; Vector ships these to Lens).
     Json,
     /// Human-readable lines (local development).
     Pretty,

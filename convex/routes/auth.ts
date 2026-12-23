@@ -40,7 +40,7 @@ const nativeToken = httpAction(async (ctx, request) => {
   });
   if (!result.ok) {
     log.warn("native token exchange rejected", { error: result.error });
-    await log.flush();
+    await log.close();
     return json({ error: result.error }, result.error === "slow_down" ? 429 : 400);
   }
   const user = await authComponent.getAnyUserById(ctx, result.userId);
@@ -66,7 +66,7 @@ const nativeToken = httpAction(async (ctx, request) => {
     ...(typeof deviceName === "string" ? { deviceName } : {}),
   });
   log.info("native session created", { client: result.client });
-  await log.flush();
+  await log.close();
   return json({
     tokenType: "bearer",
     sessionToken: session.token,

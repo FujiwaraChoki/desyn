@@ -41,7 +41,7 @@ no_values() {
 # --check / --dry-run report names only.
 if "${PY[@]}" --check >"${T}/check.out" 2>&1; then fail "--check with a missing deploy key exits 1"; else pass "--check with a missing deploy key exits 1"; fi
 check "--check names the missing deploy key" grep -q "convex-backup.env.*missing CONVEX_DEPLOY_KEY_PROD" "${T}/check.out"
-check "optional axiom.env is skipped without AXIOM_TOKEN" grep -q "skipped axiom.env (missing AXIOM_TOKEN)" "${T}/check.out"
+check "optional lens.env is skipped without LENS_TOKEN" grep -q "skipped lens.env (missing LENS_TOKEN)" "${T}/check.out"
 check "--check prints no values" no_values "${T}/check.out"
 "${PY[@]}" --dry-run >"${T}/dry.out" 2>&1 || true
 check "--dry-run lists variable names" grep -q "worker.env.*RENDER_WORKER_SECRET, RUST_LOG" "${T}/dry.out"

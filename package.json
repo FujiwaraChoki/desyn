@@ -32,6 +32,7 @@
     "@desyn/sdk": "workspace:*",
     "@noble/hashes": "2.4.0",
     "@xmldom/xmldom": "0.9.12",
+    "@yvescomputer/lens": "https://github.com/yvescomputer/lens/releases/download/v0.1.0/yvescomputer-lens-0.1.0.tgz",
     "better-auth": "1.6.33",
     "convex": "1.47.0",
     "image-size": "2.0.4",

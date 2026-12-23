@@ -76,7 +76,7 @@ check "only the HTTP/ACME sites are enabled before certificates" bash -c \
 check "ACME server lists render.desyn.app" grep -q "render.desyn.app" "${DESYN_NGINX_ETC}/sites-available/desyn-acme.conf"
 check "tooling installed" test -f "${DESYN_ROOT}/tooling/scripts/deploy.sh" -a -f "${DESYN_ROOT}/tooling/scripts/server-env.py"
 check "backup timer enabled" grep -q "systemctl enable --now desyn-backup.timer" "${STUB_LOG}"
-check "log shipping waits for axiom.env" bash -c '! grep -q "enable --now desyn-logship" "$1"' _ "${STUB_LOG}"
+check "log shipping waits for lens.env" bash -c '! grep -q "enable desyn-logship" "$1"' _ "${STUB_LOG}"
 check "builder capped at 6 CPUs / 16 GB" grep -q "driver-opt cpu-quota=600000,cpu-period=100000,memory=16g" "${STUB_LOG}"
 check "next steps name the Convex Cloud flow" grep -q "server-env.py" "${T}/run1.out"
 

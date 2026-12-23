@@ -153,7 +153,7 @@ export const run = internalAction({
           : {}),
       });
     } finally {
-      await log.flush();
+      await log.close();
     }
     return null;
   },

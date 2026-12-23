@@ -14,7 +14,7 @@ import { planForProfile } from "../lib/entitlements";
 import { appUrl, edition, env, isHosted } from "../lib/env";
 import { errors } from "../lib/errors";
 import { getProfile, requireUser } from "../lib/guards";
-import { createLogger } from "../lib/logger";
+import { logMutation } from "../lib/logger";
 import { PLANS, type PlanId } from "../lib/plans";
 import { capture } from "../lib/posthog";
 import { subscriptionStatusValidator } from "../lib/validators";
@@ -228,9 +228,12 @@ export async function applySubscriptionChange(
       event: "plan changed",
       properties: { from: previous, to: nextPlan, interval: sub.interval ?? null },
     });
-    const log = createLogger(ctx, { fn: "billing.applySubscription" });
-    log.info("plan changed", { userId: profile.userId, from: previous, to: nextPlan });
-    await log.flush();
+    await logMutation(ctx, "info", "plan changed", {
+      fn: "billing.applySubscription",
+      userId: profile.userId,
+      from: previous,
+      to: nextPlan,
+    });
   }
   return "applied";
 }

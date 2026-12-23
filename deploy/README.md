@@ -10,7 +10,7 @@ Hosted production is split in two:
   (`scripts/deploy.sh`) or from CI (`.github/workflows/convex-deploy.yml`, secret `CONVEX_DEPLOY_KEY`).
 - **The shared Hetzner host** (`ssh hetzner`): nginx (TLS, pre-launch basic auth), the Next apps
   (`desyn.app`, `app.desyn.app`, `docs.desyn.app`), the render worker (`render.desyn.app`, called by Convex Cloud
-  with the shared secret), backups of the Convex data to S3 and log shipping to Axiom.
+  with the shared secret), backups of the Convex data to S3 and log shipping to Lens.
 
 Self-hosters keep running Convex themselves: `compose/desyn.selfhost.yml` is a complete stack with a self-hosted
 Convex backend, Postgres and MinIO.

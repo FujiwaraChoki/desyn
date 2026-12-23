@@ -178,7 +178,7 @@ export const runChunk = internalAction({
           ? err.message
           : String(err);
       log.error("agent chunk crashed", { error: clip(message, 500) });
-      await log.flush();
+      await log.close();
       await ctx.runMutation(internal.ai.internal.endChunk, {
         ...args,
         status: "failed",
@@ -246,7 +246,7 @@ export const runChunk = internalAction({
       ms: Date.now() - started,
       goal: preview(goal),
     });
-    await log.flush();
+    await log.close();
     return null;
   },
 });

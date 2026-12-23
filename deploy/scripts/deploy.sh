@@ -608,9 +608,9 @@ rollback_to() {
   FORCE_SWITCH="${saved_force}"
 }
 
-# enable_logship: start Vector -> Axiom once server-env.py has written axiom.env (bootstrap installs the unit).
+# enable_logship: start Vector -> Lens once server-env.py has written lens.env (bootstrap installs the unit).
 enable_logship() {
-  [[ -f "${DESYN_ROOT}/secrets/axiom.env" && -f "${DESYN_SYSTEMD_DIR}/desyn-logship.service" ]] || return 0
+  [[ -f "${DESYN_ROOT}/secrets/lens.env" && -f "${DESYN_SYSTEMD_DIR}/desyn-logship.service" ]] || return 0
   systemctl is-enabled --quiet desyn-logship.service 2>/dev/null && return 0
   run systemctl enable --now desyn-logship.service || warn "could not enable desyn-logship.service"
 }

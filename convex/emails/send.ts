@@ -50,6 +50,6 @@ export const deliver = internalAction({
       });
       log.warn("mail send failed", { template: payload.template, error: message });
     }
-    await log.flush();
+    await log.close();
   },
 });

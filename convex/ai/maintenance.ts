@@ -11,7 +11,7 @@ import {
   WAITING_TTL_MS,
 } from "../lib/ai_runs";
 import { finishRun } from "../lib/ai_start";
-import { createLogger } from "../lib/logger";
+import { logMutation } from "../lib/logger";
 
 // Crons of the AI backend: the stale-run reaper (SPEC §6) resumes runs and workflows whose action died
 // (crash, deploy, time limit) from their last saved state, closes runs that waited too long for an answer,
@@ -145,9 +145,12 @@ export const reapStale = internalMutation({
       restarted++;
     }
     if (restarted + failed + closed > 0) {
-      const log = createLogger(ctx, { fn: "ai.reapStale" });
-      log.warn("stale AI runs handled", { restarted, failed, closed });
-      await log.flush();
+      await logMutation(ctx, "warn", "stale AI runs handled", {
+        fn: "ai.reapStale",
+        restarted,
+        failed,
+        closed,
+      });
     }
     return { restarted, failed, closed };
   },

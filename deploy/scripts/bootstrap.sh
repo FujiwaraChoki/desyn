@@ -9,7 +9,7 @@
 #   (local/ holds the host-specific files; a file missing from an older install, such as resolver.conf, is added)
 #   docker network desyn_net (label com.desyn.owner=desyn), buildx builder desyn-builder (CPU/memory capped)
 #   systemd units desyn-backup.{service,timer} (timer enabled) and desyn-logship.service (enabled once
-#   /opt/desyn/secrets/axiom.env exists)
+#   /opt/desyn/secrets/lens.env exists)
 # The service env files in /opt/desyn/secrets are not created here: deploy/scripts/server-env.py writes them
 # from .env.keys on your workstation (deploy.sh runs it on every deploy).
 #
@@ -177,10 +177,11 @@ for unit in desyn-backup.service desyn-backup.timer desyn-logship.service; do
 done
 run systemctl daemon-reload
 run systemctl enable --now desyn-backup.timer
-if env_has_value "${DESYN_ROOT}/secrets/axiom.env" AXIOM_TOKEN; then
-  run systemctl enable --now desyn-logship.service
+if env_has_value "${DESYN_ROOT}/secrets/lens.env" LENS_TOKEN; then
+  run systemctl enable desyn-logship.service
+  run systemctl restart desyn-logship.service # a running Vector keeps its old config and token
 else
-  info "log shipping starts once ${DESYN_ROOT}/secrets/axiom.env exists (server-env.py writes it when AXIOM_TOKEN is in .env.keys; deploy.sh then enables desyn-logship.service)"
+  info "log shipping starts once ${DESYN_ROOT}/secrets/lens.env exists (server-env.py writes it when LENS_TOKEN is in .env.keys; deploy.sh then enables desyn-logship.service)"
 fi
 
 ok "bootstrap complete"

@@ -22,7 +22,7 @@ settings, admin, share/present pages and the client-only editor route. UI is bui
 | `/share/[token]` | Share links: password gate, preview, open in editor (view/comment/edit), present. |
 | `/accept/[invite]`, `/native/authorize` | Workspace invites; desktop/iOS/CLI PKCE sign-in approval. |
 | `/api/auth/*` | Proxy to Better Auth on the Convex site URL (cookies first-party). |
-| `/api/vitals`, `/api/ai/models` | Web Vitals to Axiom (when configured); public AI model catalogs (server-fetched). |
+| `/api/vitals`, `/api/ai/models` | Web Vitals to Lens (when configured); public AI model catalogs (server-fetched). |
 
 ## Editor contract
 

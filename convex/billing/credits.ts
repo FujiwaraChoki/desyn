@@ -13,7 +13,7 @@ import {
 } from "../lib/credits";
 import { getPlan } from "../lib/entitlements";
 import { requireUser } from "../lib/guards";
-import { createLogger } from "../lib/logger";
+import { logMutation } from "../lib/logger";
 import { periodBounds, periodOf } from "../lib/usage";
 
 /** Current period balance for the signed-in user. */
@@ -140,9 +140,10 @@ export const rollover = internalMutation({
         period,
       });
     } else {
-      const log = createLogger(ctx, { fn: "billing.rollover" });
-      log.info("credit rollover complete", { period });
-      await log.flush();
+      await logMutation(ctx, "info", "credit rollover complete", {
+        fn: "billing.rollover",
+        period,
+      });
     }
     return { opened, done: page.isDone };
   },

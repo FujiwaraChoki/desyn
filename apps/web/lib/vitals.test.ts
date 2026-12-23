@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { axiomEnabled, axiomRequest, parseVital, routePattern } from "./vitals";
+import { parseVital, routePattern } from "./vitals";
 
 describe("vitals", () => {
   it("validates samples", () => {
@@ -20,18 +20,5 @@ describe("vitals", () => {
     expect(routePattern("/share/tok/x")).toBe("/share/[token]/x");
     expect(routePattern("/settings/billing")).toBe("/settings/billing");
     expect(routePattern("/")).toBe("/");
-  });
-  it("builds the ingest request only when configured", () => {
-    expect(axiomEnabled({})).toBe(false);
-    expect(axiomRequest({}, [])).toBeNull();
-    const req = axiomRequest(
-      { AXIOM_TOKEN: "t", AXIOM_DATASET: "desyn", AXIOM_ORG_ID: "o" },
-      [{ name: "CLS", value: 0.01, id: "a", route: "/" }],
-      0,
-    );
-    expect(req?.url).toBe("https://api.axiom.co/v1/datasets/desyn/ingest");
-    const headers = (req ? req.init.headers : {}) as Record<string, string>;
-    expect(headers["x-axiom-org-id"]).toBe("o");
-    expect(String(req?.init.body)).toContain('"type":"web-vital"');
   });
 });
